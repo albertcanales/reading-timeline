@@ -6,9 +6,9 @@ import logging as log
 Converts a Goodreads library export (CSV) into the list of books
 expected in the data file.
 
-Goodreads exports do not include the date a book was started, so it is
-estimated: the day after the previously finished book, or the date the
-book was added to Goodreads when that is the only option available.
+Only books on the "read" shelf are used: "Date Added" is taken as the
+date the book was started and "Date Read" as the date it was finished.
+Books on other shelves (to-read, currently-reading) are skipped.
 """
 
 DATE_FORMAT = "%Y/%m/%d"
@@ -26,7 +26,7 @@ def _parse_date(value):
 
 def _parse_int(value):
     try:
-        return int(str(value).strip())
+        return int(float(str(value).strip()))
     except ValueError:
         return None
 
@@ -63,16 +63,13 @@ def read_goodreads(path, category_ids=()):
     read_rows.sort(key=lambda item: item[0])
 
     books = []
-    previous_finish = None
     for finished, row in read_rows:
-        added = _parse_date(row.get("Date Added"))
-        if previous_finish is not None and previous_finish < finished:
-            started = previous_finish + datetime.timedelta(days=1)
-        elif added is not None and added <= finished:
-            started = added
-        else:
+        started = _parse_date(row.get("Date Added"))
+        if started is None or started > finished:
+            log.warning(
+                "Book %s has no valid start date, using its read date" % row["Title"]
+            )
             started = finished
-        previous_finish = finished
 
         book = {
             "title": row["Title"].strip(),
