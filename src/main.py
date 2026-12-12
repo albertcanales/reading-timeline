@@ -3,6 +3,7 @@ try:
     from args import Args, DataArgs
     from logs import set_log_verbosity
     from yml import read_yml
+    from goodreads import read_goodreads
     from data import Data
     from params import Params
     from processor import Processor
@@ -23,6 +24,10 @@ def main():
     # Read data file
     log.info("Reading input data...")
     data_dict = read_yml(args.get_data_file())
+    if args.get_goodreads_file() is not None:
+        log.info("Reading Goodreads export...")
+        category_ids = [c["id"] for c in data_dict.get("categories") or []]
+        data_dict["books"] = read_goodreads(args.get_goodreads_file(), category_ids)
     data = Data(data_dict, data_args)
     log.info(data)
 

@@ -25,6 +25,12 @@ class Parser:
             "-d", "--data_file", required=False, help="Path to the data file (YAML)"
         )
         self.__parser.add_argument(
+            "-g",
+            "--goodreads",
+            required=False,
+            help="Path to a Goodreads library export (CSV). Its books replace the ones on the data file",
+        )
+        self.__parser.add_argument(
             "-p", "--params_file", required=False, help="Path to the params file (YAML)"
         )
         self.__parser.add_argument(
@@ -55,6 +61,9 @@ class Args:
         if self.__args.data_file is not None:
             return self.__args.data_file
         return data_file
+
+    def get_goodreads_file(self) -> str | None:
+        return self.__args.goodreads
 
     def get_params_file(self) -> str:
         if self.__args.params_file is not None:
