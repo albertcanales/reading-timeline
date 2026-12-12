@@ -201,7 +201,13 @@ def draw_book(dwg, book, prms, proc):
     margin_width = 60
     if local_shift_counter > 0:
         text_x += margin_width * local_shift_counter
-        dwg.add(dwg.line((prms.book_text_start_x, book.finish_y), (text_x, book.finish_y), stroke='black', stroke_width=0.2))
+        # Connector goes above the labels it skips so it doesn't strike through them
+        above_y = book.finish_y - prms.book_title_font_size
+        gap = prms.book_title_font_size / 3
+        dwg.add(dwg.polyline(
+            [(prms.timeline_end_x, book.finish_y), (prms.timeline_end_x, above_y),
+             (text_x - gap, above_y), (text_x - gap, book.finish_y)],
+            fill='none', stroke='black', stroke_width=0.2))
 
     # Ajustar ancho del canvas si es necesario
     if local_shift_counter > draw_book.max_shift_counter:
