@@ -55,6 +55,14 @@ And run the program:
 
 	make run
 
+### Importing from Goodreads
+
+Instead of writing the books by hand, you can use your Goodreads library export (*My Books → Import and export → Export library*):
+
+	.venv/bin/python src/main.py --goodreads goodreads_library_export.csv
+
+Only books on the `read` shelf with a read date are drawn. Categories, `from` and `to` are still taken from `data.yml`; a book gets a category when one of its Goodreads shelves has the same name as a category `id`. Ratings (1-5 stars) are scaled to scores out of 10. The start date is the *Date Added* of the book and the finish date its *Date Read*; books on the `to-read` and `currently-reading` shelves are skipped.
+
 Additionally, you may use `make run-v` or `make run-vv` to get more information on the output.
 
 ## Updating
